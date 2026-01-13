@@ -5,6 +5,8 @@
     ./tmux
     ./bat
     ./git.nix
+    ./gh.nix
+    ./ssh.nix
     ./jujutsu.nix
     ./btop.nix
     ./yazi.nix

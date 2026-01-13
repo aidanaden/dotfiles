@@ -131,7 +131,7 @@
                   pkgs-zsh-fzf-tab = import inputs.nixpkgs-zsh-fzf-tab { inherit system; };
                 };
                 users.${user} =
-                  { ... }:
+                  { lib, ... }:
                   with inputs;
                   {
                     imports = [
@@ -142,6 +142,8 @@
                       ../../home/keyboard/jp.nix
                     ];
                     home.stateVersion = "23.11";
+                    nixpkgs.config = lib.mkForce { };
+                    nixpkgs.overlays = lib.mkForce [ ];
                     # Default scroll speed
                     wayland.windowManager.hyprland.settings.input.touchpad.scroll_factor = 1;
                   };

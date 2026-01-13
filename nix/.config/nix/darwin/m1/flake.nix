@@ -15,12 +15,12 @@
     nixpkgs-unstable.url = "github:nixos/nixpkgs/nixpkgs-unstable";
 
     home-manager = {
-      url = "github:nix-community/home-manager";
+      url = "github:nix-community/home-manager/release-25.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
     darwin = {
-      url = "github:lnl7/nix-darwin";
+      url = "github:nix-darwin/nix-darwin/nix-darwin-25.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -30,9 +30,8 @@
     };
 
     nixvim = {
-      url = "github:nix-community/nixvim";
-      # If using a stable channel you can use `url = "github:nix-community/nixvim/nixos-<version>"`
-      # inputs.nixpkgs.follows = "nixpkgs";
+      url = "github:nix-community/nixvim/nixos-25.11";
+      inputs.nixpkgs.follows = "nixpkgs";
     };
 
     nixpkgs-zsh-fzf-tab.url = "github:nixos/nixpkgs/8193e46376fdc6a13e8075ad263b4b5ca2592c03";
@@ -44,11 +43,15 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    stylix.url = "github:danth/stylix";
+    stylix = {
+      url = "github:danth/stylix/release-25.11";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
 
     shamir.url = "github:aidanaden/shamir-zig";
     schnorr.url = "github:aidanaden/schnorr-zig";
     flow.url = "github:aidanaden/flow";
+    msgvault.url = "github:wesm/msgvault";
 
     mac-app-util.url = "github:hraban/mac-app-util";
     # rustmission.url = "github:intuis/rustmission";
@@ -76,6 +79,10 @@
       };
       overlays = with inputs; [
         zig.overlays.default
+        (self: super: {
+          nodejs = super.nodejs_22;
+          nodejs-slim = super.nodejs-slim_22;
+        })
       ];
       user = "aidan";
       system = "aarch64-darwin";
@@ -113,7 +120,7 @@
               };
             }
           )
-          home-manager.darwinModule
+          home-manager.darwinModules.default
           {
             home-manager = {
               useGlobalPkgs = true;
@@ -122,19 +129,22 @@
               extraSpecialArgs = {
                 inherit inputs stylix terminal;
                 pkgs-zsh-fzf-tab = import inputs.nixpkgs-zsh-fzf-tab { inherit system; };
+                pkgs-unstable = import inputs.nixpkgs-unstable { inherit system; config.allowUnfree = true; };
               };
               users.${user} =
-                { ... }:
+                { lib, ... }:
                 with inputs;
                 {
                   imports = [
-                    inputs.nixvim.homeManagerModules.nixvim
+                    inputs.nixvim.homeModules.nixvim
                     inputs.spicetify-nix.homeManagerModules.default
                     stylix.homeModules.stylix
                     mac-app-util.homeManagerModules.default
                     ../../home/darwin.nix
                   ];
                   home.stateVersion = "25.11";
+                  nixpkgs.config = lib.mkForce { };
+                  nixpkgs.overlays = lib.mkForce [ ];
                 };
             };
           }

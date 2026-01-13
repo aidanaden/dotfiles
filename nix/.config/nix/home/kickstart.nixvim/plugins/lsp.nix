@@ -44,7 +44,61 @@ in
       "kickstart-lsp-attach" = {
         clear = true;
       };
+      "kickstart-lsp-lazy" = {
+        clear = true;
+      };
     };
+
+    autoCmd = [
+      {
+        event = [ "FileType" ];
+        pattern = [ "go" "gomod" "gowork" "gotmpl" ];
+        group = "kickstart-lsp-lazy";
+        callback.__raw = "function() vim.cmd('LspStart gopls') end";
+      }
+      {
+        event = [ "FileType" ];
+        pattern = [ "rust" ];
+        group = "kickstart-lsp-lazy";
+        callback.__raw = "function() vim.cmd('LspStart rust_analyzer') end";
+      }
+      {
+        event = [ "FileType" ];
+        pattern = [ "zig" ];
+        group = "kickstart-lsp-lazy";
+        callback.__raw = "function() vim.cmd('LspStart zls') end";
+      }
+      {
+        event = [ "FileType" ];
+        pattern = [ "typescript" "typescriptreact" "javascript" "javascriptreact" ];
+        group = "kickstart-lsp-lazy";
+        callback.__raw = "function() vim.cmd('LspStart tsgo oxlint tailwindcss') end";
+      }
+      {
+        event = [ "FileType" ];
+        pattern = [ "svelte" ];
+        group = "kickstart-lsp-lazy";
+        callback.__raw = "function() vim.cmd('LspStart svelte tailwindcss') end";
+      }
+      {
+        event = [ "FileType" ];
+        pattern = [ "astro" ];
+        group = "kickstart-lsp-lazy";
+        callback.__raw = "function() vim.cmd('LspStart astro tailwindcss') end";
+      }
+      {
+        event = [ "FileType" ];
+        pattern = [ "yaml" "yaml.docker-compose" ];
+        group = "kickstart-lsp-lazy";
+        callback.__raw = "function() vim.cmd('LspStart yamlls') end";
+      }
+      {
+        event = [ "FileType" ];
+        pattern = [ "css" "scss" ];
+        group = "kickstart-lsp-lazy";
+        callback.__raw = "function() vim.cmd('LspStart tailwindcss') end";
+      }
+    ];
 
     # Brief aside: **What is LSP?**
     #
@@ -126,25 +180,39 @@ in
         # };
         tsgo = {
           enable = true;
+          autostart = true;
+          settings = {
+            includeInlayParameterNameHints = "all";
+            includeInlayParameterNameHintsWhenArgumentMatchesName = true;
+            includeInlayFunctionParameterTypeHints = true;
+            includeInlayVariableTypeHints = true;
+            includeInlayPropertyDeclarationTypeHints = true;
+            includeInlayFunctionLikeReturnTypeHints = true;
+            includeInlayEnumMemberValueHints = true;
+          };
         };
         gopls = {
           enable = true;
+          autostart = false;
         };
         rust_analyzer = {
           enable = true;
+          autostart = false;
           installRustc = false;
           installCargo = false;
         };
         zls = {
           enable = true;
+          autostart = false;
           package = unstable.zls;
         };
         oxlint = {
           enable = true;
+          autostart = false;
         };
         tailwindcss = {
           enable = true;
-          autostart = true;
+          autostart = false;
           filetypes = [
             "css"
             "scss"
@@ -172,15 +240,15 @@ in
         # };
         svelte = {
           enable = true;
+          autostart = false;
         };
-        # jsonls = {
-        #   enable = true;
-        # };
         yamlls = {
           enable = true;
+          autostart = false;
         };
         astro = {
           enable = true;
+          autostart = false;
         };
 
         # pyright = {
@@ -233,7 +301,7 @@ in
           {
             mode = "n";
             key = "gd";
-            action.__raw = "require('telescope.builtin').lsp_definitions";
+            action.__raw = "vim.lsp.buf.definition";
             options = {
               desc = "LSP: [G]oto [D]efinition";
             };
@@ -242,7 +310,7 @@ in
           {
             mode = "n";
             key = "gr";
-            action.__raw = "require('telescope.builtin').lsp_references";
+            action.__raw = "vim.lsp.buf.references";
             options = {
               desc = "LSP: [G]oto [R]eferences";
             };
@@ -252,7 +320,7 @@ in
           {
             mode = "n";
             key = "gI";
-            action.__raw = "require('telescope.builtin').lsp_implementations";
+            action.__raw = "vim.lsp.buf.implementation";
             options = {
               desc = "LSP: [G]oto [I]mplementation";
             };
@@ -263,27 +331,34 @@ in
           {
             mode = "n";
             key = "<leader>D";
-            action.__raw = "require('telescope.builtin').lsp_type_definitions";
+            action.__raw = "vim.lsp.buf.type_definition";
             options = {
               desc = "LSP: Type [D]efinition";
             };
           }
-          # Fuzzy find all the symbols in your current document.
+          # Show all the symbols in your current document.
           #  Symbols are things like variables, functions, types, etc.
           {
             mode = "n";
             key = "<leader>ds";
-            action.__raw = "require('telescope.builtin').lsp_document_symbols";
+            action.__raw = "vim.lsp.buf.document_symbol";
             options = {
               desc = "LSP: [D]ocument [S]ymbols";
             };
           }
-          # Fuzzy find all the symbols in your current workspace.
+          # Show all the symbols in your current workspace.
           #  Similar to document symbols, except searches over your entire project.
           {
             mode = "n";
             key = "<leader>ws";
-            action.__raw = "require('telescope.builtin').lsp_dynamic_workspace_symbols";
+            action.__raw = ''
+              function()
+                local query = vim.trim(vim.fn.input("Workspace symbol> "))
+                if query ~= "" then
+                  vim.lsp.buf.workspace_symbol(query)
+                end
+              end
+            '';
             options = {
               desc = "LSP: [W]orkspace [S]ymbols";
             };

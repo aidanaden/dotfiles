@@ -137,7 +137,7 @@
                   pkgs-zsh-fzf-tab = import inputs.nixpkgs-zsh-fzf-tab { inherit system; };
                 };
                 users.${user} =
-                  { ... }:
+                  { lib, ... }:
                   with inputs;
                   {
                     imports = [
@@ -147,6 +147,8 @@
                       ../../home/nixos.nix
                     ];
                     home.stateVersion = "23.11";
+                    nixpkgs.config = lib.mkForce { };
+                    nixpkgs.overlays = lib.mkForce [ ];
                     wayland.windowManager.hyprland.package = nixpkgs.legacyPackages.${system}.hyprland.override {
                       legacyRenderer = true;
                       # UEFI unsupported on t400

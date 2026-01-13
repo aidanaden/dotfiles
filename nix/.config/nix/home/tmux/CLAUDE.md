@@ -8,4 +8,18 @@
 | ID | Time | T | Title | Read |
 |----|------|---|-------|------|
 | #1493 | 8:02 AM | 🔵 | Tmux Configuration Uses inputs Parameter for Unstable Packages | ~361 |
+
+### Jan 19, 2026
+
+| ID | Time | T | Title | Read |
+|----|------|---|-------|------|
+| #6704 | 2:52 AM | 🔵 | Tmux Configuration Uses Nix Home Manager with Auto-Save Plugins | ~380 |
+| #6613 | 2:26 AM | 🔵 | tmux Configuration in Nix Home Manager | ~358 |
+
+### Jan 28, 2026
+
+| ID | Time | T | Title | Read |
+|----|------|---|-------|------|
+| #12010 | 11:04 PM | ✅ | Tmux sessionx plugin migrated to unstable channel | ~271 |
+| #11993 | 10:50 PM | 🔵 | Tmux Session-Wizard Plugin Requires Zoxide But It's Disabled | ~485 |
 </claude-mem-context>

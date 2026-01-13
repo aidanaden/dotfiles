@@ -17,4 +17,12 @@
 | #2039 | 3:41 AM | 🔵 | Darwin Default Configuration Manages macOS System Preferences Declaratively | ~725 |
 | #2038 | 3:40 AM | 🔵 | Homebrew Configuration Manages macOS-Specific Applications and Tools | ~606 |
 | #2030 | 3:38 AM | 🔵 | Darwin Configuration Uses Shared Modules with Homebrew Integration | ~291 |
+
+### Jan 17, 2026
+
+| ID | Time | T | Title | Read |
+|----|------|---|-------|------|
+| #5686 | 4:29 PM | ✅ | Updated Ledger Cask Name to Match Homebrew Rename | ~253 |
+| #5661 | 4:25 PM | ✅ | Nix-Darwin System Rebuild with Homebrew Update | ~354 |
+| #5660 | 4:24 PM | 🔵 | Homebrew Configuration Managed via Nix-Darwin | ~407 |
 </claude-mem-context>

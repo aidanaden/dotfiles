@@ -1,4 +1,9 @@
-{ config, pkgs, pkgs-zsh-fzf-tab, ... }:
+{
+  config,
+  pkgs,
+  pkgs-zsh-fzf-tab,
+  ...
+}:
 {
   programs.zsh = {
     enable = true;
@@ -61,16 +66,8 @@
     # '';
 
     initContent = ''
-      # yazi
-      function yy() {
-      	local tmp="$(mktemp -t "yazi-cwd.XXXXXX")"
-      	yazi "$@" --cwd-file="$tmp"
-      	if cwd="$(cat -- "$tmp")" && [ -n "$cwd" ] && [ "$cwd" != "$PWD" ]; then
-      		cd -- "$cwd"
-      	fi
-      	rm -f -- "$tmp"
-      }
-      # yazi end
+      # sops-nix age key from macOS Keychain
+      export SOPS_AGE_KEY=$(security find-generic-password -a 'sops-age' -s 'sops-age-key' -w 2>/dev/null)
 
       # bun completions
       [ -s "$HOME/.bun/_bun" ] && source "$HOME/.bun/_bun"
@@ -88,10 +85,56 @@
 
       export VI_MODE_SET_CURSOR=true
 
+      export PATH="/Users/aidan/.local/bin:$PATH"
       export PATH="$HOME/.local/share/solana/install/active_release/bin:$PATH"
 
       # zig build fix, see https://github.com/ziglang/zig/issues/19400
-      ZIG_GLOBAL_CACHE_DIR=$PWD
+      export ZIG_GLOBAL_CACHE_DIR="$HOME/.cache/zig"
+
+      # FZF lazy-loading - defer subprocess spawn until first use (~35ms savings)
+      if [[ $options[zle] = on ]]; then
+        __fzf_loaded=0
+        __fzf_lazy_load() {
+          (( __fzf_loaded )) && return
+          __fzf_loaded=1
+          source <(${pkgs.fzf}/bin/fzf --zsh)
+        }
+        __fzf_history_widget() { __fzf_lazy_load; fzf-history-widget }
+        __fzf_file_widget() { __fzf_lazy_load; fzf-file-widget }
+        __fzf_cd_widget() { __fzf_lazy_load; fzf-cd-widget }
+        zle -N __fzf_history_widget
+        zle -N __fzf_file_widget
+        zle -N __fzf_cd_widget
+        bindkey '^R' __fzf_history_widget
+        bindkey '^T' __fzf_file_widget
+        bindkey '\ec' __fzf_cd_widget
+
+        export PATH=/Users/aidan/.opencode/bin:$PATH
+      fi
+
+      # Convert existing jj repo to colocated mode (enables gitsigns support)
+      function jj-colocate() {
+        if [[ ! -d .jj ]]; then
+          echo "Error: Not in a jj repository"
+          return 1
+        fi
+        if [[ -d .git ]]; then
+          echo "Error: .git already exists - repo may already be colocated"
+          return 1
+        fi
+        if [[ ! -d .jj/repo/store/git ]]; then
+          echo "Error: No git backend found at .jj/repo/store/git"
+          return 1
+        fi
+
+        echo "Converting to colocated repo..."
+        echo '/*' > .jj/.gitignore
+        mv .jj/repo/store/git .git
+        printf '%s' '../../../.git' > .jj/repo/store/git_target
+        git config --unset core.bare
+        jj new && jj undo
+        echo "Done! Repo is now colocated."
+      }
     '';
 
     plugins = [
@@ -140,7 +183,6 @@
         theme = "off";
       };
       pmodules = [
-        "autosuggestions"
         "directory"
         "editor"
         "git"

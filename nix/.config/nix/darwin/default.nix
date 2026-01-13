@@ -1,4 +1,5 @@
 {
+  lib,
   pkgs,
   user,
   hostname,
@@ -54,6 +55,8 @@
 
     gc = {
       automatic = true;
+      interval = { Weekday = 0; Hour = 3; Minute = 0; };
+      options = "--delete-older-than 14d";
     };
 
     settings = {
@@ -67,9 +70,16 @@
       # https://github.com/NixOS/nix/issues/7273
       auto-optimise-store = false;
 
-      # substituers that will be considered before the official ones(https://cache.nixos.org)
-      substituters = [ "https://nix-community.cachix.org" ];
-      trusted-public-keys = [ "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs=" ];
+      substituters = [
+        "https://nix-community.cachix.org"
+        "https://nixvim.cachix.org"
+        "https://numtide.cachix.org"
+      ];
+      trusted-public-keys = [
+        "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
+        "nixvim.cachix.org-1:8OKL6bjWa7zwLLjGRWxP3jgCWr9J/Q1P2Aj1mNXZJ+M="
+        "numtide.cachix.org-1:2ps1kLBUWjxIneOy1Ik6cQjb41X0iXVXeHigGmycPPE="
+      ];
       builders-use-substitutes = true;
     };
   };
@@ -84,6 +94,38 @@
   system = {
     primaryUser = user;
     # activationScripts are executed every time you boot the system or run `nixos-rebuild` / `darwin-rebuild`.
+    activationScripts.postActivation.text = lib.mkAfter ''
+      # Keep a stable app name that matches common "AyuGram Desktop" searches in launchers.
+      if [ -d /Applications/AyuGram.app ]; then
+        ln -sfn /Applications/AyuGram.app "/Applications/AyuGram Desktop.app"
+      fi
+
+      # Reserve Command+Space and Option+Command+Space for Raycast by disabling Spotlight shortcuts.
+      SYMBOLIC_HOTKEYS="/Users/${user}/Library/Preferences/com.apple.symbolichotkeys.plist"
+      if [ -f "$SYMBOLIC_HOTKEYS" ]; then
+        /usr/bin/sudo -u ${user} /usr/libexec/PlistBuddy -c "Set :AppleSymbolicHotKeys:64:enabled 0" "$SYMBOLIC_HOTKEYS" || true
+        /usr/bin/sudo -u ${user} /usr/libexec/PlistBuddy -c "Set :AppleSymbolicHotKeys:65:enabled 0" "$SYMBOLIC_HOTKEYS" || true
+      fi
+
+      # Use mpv as the default media player for common audio/video types.
+      if [ -d "/Applications/mpv.app" ]; then
+        set_mpv_default() {
+          /usr/bin/sudo -u ${user} ${pkgs.duti}/bin/duti -s io.mpv "$1" all || true
+        }
+
+        for media_type in public.audiovisual-content public.video public.movie public.audio; do
+          set_mpv_default "$media_type"
+        done
+
+        for media_ext in mp4 m4v mov mkv webm avi mpg mpeg ts m2ts flv wmv 3gp ogv vob mp3 m4a aac flac wav aiff alac ogg opus oga wma mka m3u m3u8 pls xspf; do
+          set_mpv_default "$media_ext"
+        done
+
+        for media_mime in video/mp4 video/webm video/quicktime video/x-matroska video/x-msvideo video/mpeg video/x-flv video/x-ms-wmv audio/mpeg audio/mp4 audio/aac audio/flac audio/wav audio/x-wav audio/ogg audio/opus application/ogg application/vnd.apple.mpegurl application/x-mpegurl; do
+          set_mpv_default "$media_mime"
+        done
+      fi
+    '';
     # activationScripts.postUserActivation.text = ''
     #   # activateSettings -u will reload the settings from the database and apply them to the current session,
     #   # so we do not need to logout and login again to make the changes take effect.
@@ -104,7 +146,7 @@
         static-only = true;
         persistent-apps = [
           "/Users/${user}/Applications/Home Manager Apps/Telegram.app"
-          "/Users/${user}/Applications/Home Manager Apps/Vesktop.app"
+          "/Applications/Vesktop.app"
           "/Users/${user}/Applications/Home Manager Apps/Spotify.app"
           "/Users/${user}/Applications/Home Manager Apps/kitty.app"
           "/Users/${user}/Applications/Home Manager Apps/qbittorrent.app"
@@ -203,6 +245,24 @@
         "com.apple.ImageCapture".disableHotPlug = true;
         # Turn on app auto-update
         "com.apple.commerce".AutoUpdate = true;
+
+        "com.raycast.macos" = {
+          # Command+Space
+          globalHotkey = {
+            keyCode = 49;
+            modifierFlags = 1048576;
+          };
+          raycastGlobalHotkey = {
+            keyCode = 49;
+            modifierFlags = 1048576;
+          };
+          raycastHotkey = {
+            keyCode = 49;
+            modifierFlags = 1048576;
+          };
+          useSpotlightAsRaycastHotkey = false;
+          "mainWindow_isMonitoringGlobalHotkeys" = true;
+        };
 
         # "com.apple.Safari" = {
         #   # Privacy: don’t send search queries to Apple

@@ -1,6 +1,32 @@
 { pkgs, pkgs-unstable, lib, ... }:
 {
   programs.nixvim = {
+    extraConfigLuaPost = ''
+      -- Generic escape hatch: temporarily disable format-on-save (globally or per-buffer).
+      -- Useful when a formatter has a buggy transform (e.g. Tailwind class rewrites).
+      vim.g.disable_autoformat = vim.g.disable_autoformat or true
+
+      vim.api.nvim_create_user_command('FormatOnSaveDisable', function()
+        vim.g.disable_autoformat = true
+        vim.notify('format-on-save: OFF', vim.log.levels.INFO)
+      end, {})
+
+      vim.api.nvim_create_user_command('FormatOnSaveEnable', function()
+        vim.g.disable_autoformat = false
+        vim.notify('format-on-save: ON', vim.log.levels.INFO)
+      end, {})
+
+      vim.api.nvim_create_user_command('FormatOnSaveToggle', function()
+        vim.g.disable_autoformat = not vim.g.disable_autoformat
+        vim.notify('format-on-save: ' .. (vim.g.disable_autoformat and 'OFF' or 'ON'), vim.log.levels.INFO)
+      end, {})
+
+      vim.api.nvim_create_user_command('FormatOnSaveBufferToggle', function()
+        vim.b.disable_autoformat = not vim.b.disable_autoformat
+        vim.notify('format-on-save (buffer): ' .. (vim.b.disable_autoformat and 'OFF' or 'ON'), vim.log.levels.INFO)
+      end, {})
+    '';
+
     # Autoformat
     # https://nix-community.github.io/nixvim/plugins/conform-nvim.html
     plugins.conform-nvim = {
@@ -9,6 +35,10 @@
         notify_on_error = false;
         format_on_save = ''
           function(bufnr)
+            if vim.g.disable_autoformat or vim.b[bufnr].disable_autoformat then
+              return
+            end
+
             -- Disable "format_on_save lsp_fallback" for lanuages that don't
             -- have a well standardized coding style. You can add additional
             -- lanuages here or re-enable it for the disabled ones.
@@ -123,6 +153,14 @@
         '';
         options = {
           desc = "[F]ormat buffer";
+        };
+      }
+      {
+        mode = "n";
+        key = "<leader>uf";
+        action = "<cmd>FormatOnSaveBufferToggle<cr>";
+        options = {
+          desc = "Toggle format-on-save (buffer)";
         };
       }
     ];

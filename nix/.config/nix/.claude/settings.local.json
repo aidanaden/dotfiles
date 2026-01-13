@@ -20,7 +20,10 @@
       "Bash(nix eval:*)",
       "Bash(nix flake show:*)",
       "WebFetch(domain:discourse.nixos.org)",
-      "Bash(/nix/store/pjzhz87zi3x8157hrvdi55r7q2znh4mj-oxfmt-0.23.0/bin/oxfmt:*)"
+      "Bash(/nix/store/pjzhz87zi3x8157hrvdi55r7q2znh4mj-oxfmt-0.23.0/bin/oxfmt:*)",
+      "Bash(find:*)",
+      "Bash(nix-env:*)",
+      "Bash(nix search:*)"
     ]
   }
 }

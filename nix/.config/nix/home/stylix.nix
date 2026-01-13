@@ -3,6 +3,7 @@
   stylix = {
     enable = true;
     autoEnable = true;
+    overlays.enable = false;
     base16Scheme = "${pkgs.base16-schemes}/share/themes/tokyo-night-dark.yaml";
     image = ../wallpapers/tokyodark/wallpaper1.png;
     polarity = "dark";

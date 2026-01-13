@@ -1,8 +1,5 @@
 {
   programs.nixvim = {
-    # Adds git related signs to the gutter, as well as utilities for managing changes
-    # See `:help gitsigns` to understand what the configuration keys do
-    # https://nix-community.github.io/nixvim/plugins/gitsigns/index.html
     plugins.gitsigns = {
       enable = true;
       settings = {
@@ -17,10 +14,8 @@
       };
     };
 
-    # NOTE: add gitsigns recommended keymaps if you are interested
-    /*
-       # https://nix-community.github.io/nixvim/keymaps/index.html
-       keymaps = [
+    # https://nix-community.github.io/nixvim/keymaps/index.html
+    keymaps = [
          # Navigation
          {
            mode = "n";
@@ -215,6 +210,5 @@
     };
          }
        ];
-    */
   };
 }

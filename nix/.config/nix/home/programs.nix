@@ -2,11 +2,34 @@
   pkgs,
   pkgs-unstable,
   terminal,
+  inputs ? { },
   ...
 }:
 let
   unstable = pkgs-unstable;
   isLinux = pkgs.stdenv.isLinux;
+  isDarwin = pkgs.stdenv.isDarwin;
+  isPackageAvailable = pkg: (builtins.tryEval pkg.outPath).success;
+  darwinPackages = pkgs.lib.filter isPackageAvailable (with pkgs; [
+    # Keep Darwin-only package set resilient to unsupported/broken nixpkgs attrs.
+    lc3tools
+    rustmission
+    borgbackup
+    claude-code
+    aerospace
+    bitwarden-desktop
+    orbstack
+  ]);
+  takopi = pkgs.writeShellApplication {
+    name = "takopi";
+    runtimeInputs = [
+      pkgs.python314
+      pkgs.uv
+    ];
+    text = ''
+      exec uv tool run --python ${pkgs.python314}/bin/python3 --from takopi@latest takopi "$@"
+    '';
+  };
 in
 {
   home = {
@@ -44,7 +67,7 @@ in
       pkg-config
 
       # python
-      unstable.python3
+      python314
       pyenv
       uv
       ruff
@@ -58,6 +81,10 @@ in
       ripgrep
       tldr
       fastfetch
+
+      # encryption & secrets
+      age
+      sops
 
       # cloud specific
       flyctl
@@ -103,6 +130,12 @@ in
 
       # docker cli
       unstable.lazydocker
+
+      # ai coding agent memory
+      unstable.beads
+
+      # telegram coding-agent bridge
+      takopi
 
       # ps alternative
       unstable.procs
@@ -178,13 +211,16 @@ in
       # flow terminal
       # inputs.flow.packages.${pkgs.system}.default
 
+      ] ++ pkgs.lib.optionals (inputs ? msgvault) [
+        inputs.msgvault.packages.${pkgs.system}.default
+      ] ++ [
+
       # rustmission
       # inputs.rustmission.packages.${pkgs.system}.default
 
       # signal terminal client
       gurk-rs
-    ];
-
+      ] ++ pkgs.lib.optionals isDarwin darwinPackages;
     sessionVariables = {
       EDITOR = "nvim";
       TERMINAL = "${terminal}";
@@ -205,20 +241,15 @@ in
     };
 
     # shell integrations are enabled by default
-    zoxide.enable = true; # autojump
+    zoxide.enable = true;
     jq.enable = true; # json parser
-    nushell.enable = true; # zsh alternative
-    broot.enable = true; # browser big folders
+    nushell.enable = false; # zsh alternative
+    broot.enable = false; # browser big folders
     eza.enable = true;
-
-    # pretty ls
-    lsd = {
-      enable = true;
-    };
 
     fzf = {
       enable = true;
-      enableZshIntegration = true;
+      enableZshIntegration = false; # lazy-loaded in zsh config
       defaultCommand = "fd --type f --hidden --follow --exclude .git --exclude .vim --exclude .cache --exclude vendor --exclude node_modules";
       defaultOptions = [
         "--border sharp"

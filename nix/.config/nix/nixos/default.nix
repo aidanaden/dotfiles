@@ -170,9 +170,16 @@ in
       # https://github.com/NixOS/nix/issues/7273
       auto-optimise-store = true;
 
-      # Substituers that will be considered before the official ones(https://cache.nixos.org)
-      substituters = [ "https://nix-community.cachix.org" ];
-      trusted-public-keys = [ "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs=" ];
+      substituters = [
+        "https://nix-community.cachix.org"
+        "https://nixvim.cachix.org"
+        "https://numtide.cachix.org"
+      ];
+      trusted-public-keys = [
+        "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
+        "nixvim.cachix.org-1:8OKL6bjWa7zwLLjGRWxP3jgCWr9J/Q1P2Aj1mNXZJ+M="
+        "numtide.cachix.org-1:2ps1kLBUWjxIneOy1Ik6cQjb41X0iXVXeHigGmycPPE="
+      ];
       builders-use-substitutes = true;
     };
   };

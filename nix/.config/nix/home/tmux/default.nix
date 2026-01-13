@@ -7,6 +7,14 @@
 }:
 let
   unstable = pkgs-unstable;
+  sessionx = pkgs.tmuxPlugins.tmux-sessionx.overrideAttrs (old: {
+    postPatch =
+      (old.postPatch or "")
+      + ''
+        substituteInPlace scripts/sessionx.sh \
+          --replace-fail "paths=\$(find \''${clean_paths//,/ } -mindepth 1 -maxdepth 1 -type d)" "paths=\"\''${clean_paths//,/ } \$(find \''${clean_paths//,/ } -mindepth 1 -maxdepth 1 -type d -not -name '.*')\""
+      '';
+  });
 in
 {
   programs.tmux = {
@@ -25,21 +33,23 @@ in
         extraConfig = ''
           set -g @resurrect-strategy-vim 'session'
           set -g @resurrect-strategy-nvim 'session'
-          set -g @resurrect-capture-pane-contents 'on'
+          set -g @resurrect-capture-pane-contents 'off'
         '';
       }
       {
         plugin = tmuxPlugins.continuum;
         extraConfig = ''
           set -g @continuum-restore 'on'
-          set -g @continuum-boot 'on'
-          set -g @continuum-save-interval '10'
+          set -g @continuum-save-interval '60'
         '';
       }
       {
-        plugin = tmuxPlugins.session-wizard;
+        plugin = sessionx;
         extraConfig = ''
-          set -g @session-wizard-mode "full-path"
+          set -g @sessionx-bind 'T'
+          set -g @sessionx-custom-paths '/Users/aidan/projects,/Users/aidan/jupiter,/Users/aidan/research,/Users/aidan/dotfiles'
+          set -g @sessionx-custom-paths-subdirectories 'true'
+          set -g @sessionx-layout 'reverse'
         '';
       }
       tmuxPlugins.better-mouse-mode
@@ -59,10 +69,8 @@ in
           set -g @tokyo-night-tmux_show_path 1
           set -g @tokyo-night-tmux_path_format relative # 'relative' or 'full'
 
-          set -g @tokyo-night-tmux_show_netspeed 1
-          set -g @tokyo-night-tmux_netspeed_iface "en0" # Detected via default route
-          # set -g @tokyo-night-tmux_netspeed_showip 1      # Display IPv4 address (default 0)
-          set -g @tokyo-night-tmux_netspeed_refresh 1     # Update interval in seconds (default 1)
+          set -g @tokyo-night-tmux_show_git 0
+          set -g @tokyo-night-tmux_show_netspeed 0
         '';
       }
     ];

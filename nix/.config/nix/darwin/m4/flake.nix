@@ -40,20 +40,13 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    fff-nvim = {
+      url = "github:dmtrKovalenko/fff.nvim";
+      inputs.nixpkgs.follows = "nixpkgs-unstable";
+    };
+
     nixpkgs-zsh-fzf-tab = {
       url = "github:nixos/nixpkgs/8193e46376fdc6a13e8075ad263b4b5ca2592c03";
-    };
-
-    nixCats = {
-      url = "github:BirdeeHub/nixCats-nvim";
-    };
-
-    kickstart-nixcat = {
-      # This points to your local nvim directory
-      url = "path:../../home/kickstart-nixcat";
-      # Pass the other inputs to your nvim flake
-      inputs.nixpkgs.follows = "nixpkgs";
-      inputs.nixCats.follows = "nixCats";
     };
 
     zig = {
@@ -73,6 +66,7 @@
     shamir.url = "github:aidanaden/shamir-zig";
     schnorr.url = "github:aidanaden/schnorr-zig";
     flow.url = "github:aidanaden/flow";
+    msgvault.url = "github:wesm/msgvault";
 
     mac-app-util.url = "github:hraban/mac-app-util";
     # rustmission.url = "github:intuis/rustmission";
@@ -120,6 +114,37 @@
         inherit system;
         config = nixpkgsConfig;
       };
+      zerobrewVersion = "0.1.2";
+      zerobrewZbBin = pkgs.fetchurl {
+        url = "https://github.com/lucasgelfond/zerobrew/releases/download/v${zerobrewVersion}/zb-darwin-arm64";
+        hash = "sha256-nBIEkj4q06AXbvCujklxDgwpNSEthGp98lvCkHKwJfo=";
+      };
+      zerobrewZbxBin = pkgs.fetchurl {
+        url = "https://github.com/lucasgelfond/zerobrew/releases/download/v${zerobrewVersion}/zbx-darwin-arm64";
+        hash = "sha256-jjApD1QHRwQ92u/2jup/9iDFmFQL+TfSMxWpOddsy30=";
+      };
+      zerobrewPackage = pkgs.stdenvNoCC.mkDerivation {
+        pname = "zerobrew";
+        version = zerobrewVersion;
+        dontUnpack = true;
+        installPhase = ''
+          runHook preInstall
+          mkdir -p "$out/bin"
+          install -m755 ${zerobrewZbBin} "$out/bin/zb"
+          install -m755 ${zerobrewZbxBin} "$out/bin/zbx"
+          runHook postInstall
+        '';
+        meta = with pkgs.lib; {
+          description = "Fast Homebrew-compatible package installer";
+          homepage = "https://github.com/lucasgelfond/zerobrew";
+          license = [
+            licenses.mit
+            licenses.asl20
+          ];
+          platforms = platforms.darwin;
+          mainProgram = "zb";
+        };
+      };
     in
     {
       # nix code formatter
@@ -142,6 +167,20 @@
           inputs.mac-app-util.darwinModules.default
           ../default.nix
           (
+            { lib, ... }:
+            {
+              system.activationScripts.postActivation.text = lib.mkAfter ''
+                /bin/mkdir -p /opt/zerobrew
+
+                for dir in store db cache locks bin Cellar; do
+                  /bin/mkdir -p "/opt/zerobrew/$dir"
+                done
+
+                /usr/sbin/chown -R ${user}:staff /opt/zerobrew
+              '';
+            }
+          )
+          (
             { pkgs, inputs, ... }:
             {
               system = {
@@ -155,21 +194,30 @@
             home-manager = {
               useGlobalPkgs = true;
               useUserPackages = true;
+              backupFileExtension = "hm-backup";
               # makes all inputs available in imported files for hm
               extraSpecialArgs = {
                 inherit inputs stylix terminal pkgs-unstable;
                 pkgs-zsh-fzf-tab = import inputs.nixpkgs-zsh-fzf-tab { inherit system; };
               };
               users.${user} =
-                { ... }:
+                { lib, ... }:
                 with inputs;
                 {
                   imports = [
                     inputs.nixvim.homeModules.nixvim
-                    # inputs.kickstart-nixcat.homeModules.default
-                    # inputs.spicetify-nix.homeManagerModules.default
                     stylix.homeModules.stylix
                     ../../home/darwin.nix
+                    {
+                      home.packages = [ zerobrewPackage ];
+
+                      home.sessionVariables = {
+                        ZEROBREW_ROOT = "/opt/zerobrew";
+                        ZEROBREW_PREFIX = "/opt/zerobrew";
+                      };
+
+                      home.sessionPath = [ "/opt/zerobrew/bin" ];
+                    }
                     mac-app-util.homeManagerModules.default
                   ];
                   home.stateVersion = "25.11";
