@@ -91,9 +91,9 @@
       if.app-name-regex-substring = 'qBittorrent'
       run = 'move-node-to-workspace 2'
 
-      # mpv 
+      # IINA
       [[on-window-detected]]
-      if.app-name-regex-substring = 'mpv'
+      if.app-id="com.colliderli.iina"
       run = 'move-node-to-workspace 2'
 
       # japanese media player

@@ -107,22 +107,22 @@
         /usr/bin/sudo -u ${user} /usr/libexec/PlistBuddy -c "Set :AppleSymbolicHotKeys:65:enabled 0" "$SYMBOLIC_HOTKEYS" || true
       fi
 
-      # Use mpv as the default media player for common audio/video types.
-      if [ -d "/Applications/mpv.app" ]; then
-        set_mpv_default() {
-          /usr/bin/sudo -u ${user} ${pkgs.duti}/bin/duti -s io.mpv "$1" all || true
+      # Use IINA as the default media player for common audio/video types.
+      if [ -d "/Users/${user}/Applications/Home Manager Apps/IINA.app" ]; then
+        set_iina_default() {
+          /usr/bin/sudo -u ${user} ${pkgs.duti}/bin/duti -s com.colliderli.iina "$1" all || true
         }
 
         for media_type in public.audiovisual-content public.video public.movie public.audio; do
-          set_mpv_default "$media_type"
+          set_iina_default "$media_type"
         done
 
         for media_ext in mp4 m4v mov mkv webm avi mpg mpeg ts m2ts flv wmv 3gp ogv vob mp3 m4a aac flac wav aiff alac ogg opus oga wma mka m3u m3u8 pls xspf; do
-          set_mpv_default "$media_ext"
+          set_iina_default "$media_ext"
         done
 
         for media_mime in video/mp4 video/webm video/quicktime video/x-matroska video/x-msvideo video/mpeg video/x-flv video/x-ms-wmv audio/mpeg audio/mp4 audio/aac audio/flac audio/wav audio/x-wav audio/ogg audio/opus application/ogg application/vnd.apple.mpegurl application/x-mpegurl; do
-          set_mpv_default "$media_mime"
+          set_iina_default "$media_mime"
         done
       fi
     '';

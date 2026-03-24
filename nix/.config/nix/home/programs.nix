@@ -18,6 +18,7 @@ let
     claude-code
     aerospace
     bitwarden-desktop
+    iina
     orbstack
   ]);
   takopi = pkgs.writeShellApplication {
